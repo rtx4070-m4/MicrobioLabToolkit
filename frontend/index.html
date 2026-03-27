@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicroLab Calculator Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="dark-mode">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <div>
+          <div class="logo-title">MicroLab</div>
+          <div class="logo-sub">Calculator Suite</div>
+        </div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle">⟨</button>
+    </div>
+    <nav class="nav-menu">
+      <div class="nav-section-label">GROWTH ANALYSIS</div>
+      <a href="#" class="nav-item active" data-panel="growth-rate">
+        <span class="nav-icon">📈</span><span class="nav-label">Growth Rate</span>
+      </a>
+      <a href="#" class="nav-item" data-panel="doubling-time">
+        <span class="nav-icon">⏱</span><span class="nav-label">Doubling Time</span>
+      </a>
+      <div class="nav-section-label">COLONY ANALYSIS</div>
+      <a href="#" class="nav-item" data-panel="cfu">
+        <span class="nav-icon">🔬</span><span class="nav-label">CFU Calculator</span>
+      </a>
+      <a href="#" class="nav-item" data-panel="dilution">
+        <span class="nav-icon">💧</span><span class="nav-label">Serial Dilution</span>
+      </a>
+      <a href="#" class="nav-item" data-panel="od600">
+        <span class="nav-icon">🌊</span><span class="nav-label">OD600 Converter</span>
+      </a>
+      <div class="nav-section-label">MOLECULAR</div>
+      <a href="#" class="nav-item" data-panel="pcr">
+        <span class="nav-icon">🧬</span><span class="nav-label">PCR Efficiency</span>
+      </a>
+      <a href="#" class="nav-item" data-panel="mutation">
+        <span class="nav-icon">🔀</span><span class="nav-label">Mutation Rate</span>
+      </a>
+      <a href="#" class="nav-item" data-panel="mic">
+        <span class="nav-icon">💊</span><span class="nav-label">MIC Interpretation</span>
+      </a>
+      <div class="nav-section-label">ADVANCED</div>
+      <a href="#" class="nav-item" data-panel="biofilm">
+        <span class="nav-icon">🧫</span><span class="nav-label">Biofilm Index</span>
+      </a>
+      <a href="#" class="nav-item" data-panel="contamination">
+        <span class="nav-icon">⚠️</span><span class="nav-label">Contamination Risk</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-btn" id="themeToggle">☀ Light Mode</button>
+    </div>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <h1 class="page-title" id="pageTitle">Growth Rate Calculator</h1>
+      </div>
+      <div class="top-bar-right">
+        <button class="btn-export" id="exportBtn">↓ Export CSV</button>
+        <button class="btn-save" id="saveBtn">💾 Save Result</button>
+      </div>
+    </header>
+    <div class="status-bar" id="statusBar"></div>
+
+    <div class="panels-container">
+
+      <!-- GROWTH RATE -->
+      <section class="panel active" id="panel-growth-rate">
+        <div class="panel-grid">
+          <div class="card inputs-card">
+            <h2 class="card-title">Growth Rate (μ)</h2>
+            <p class="formula">μ = (ln N₂ − ln N₁) / (t₂ − t₁)</p>
+            <div class="form-group">
+              <label>Initial Cell Count (N₁)</label>
+              <input type="number" id="gr-n1" placeholder="e.g. 1000" step="any" />
+              <span class="unit">cells/mL</span>
+            </div>
+            <div class="form-group">
+              <label>Final Cell Count (N₂)</label>
+              <input type="number" id="gr-n2" placeholder="e.g. 8000" step="any" />
+              <span class="unit">cells/mL</span>
+            </div>
+            <div class="form-group">
+              <label>Initial Time (t₁)</label>
+              <input type="number" id="gr-t1" placeholder="e.g. 0" step="any" />
+              <span class="unit">hours</span>
+            </div>
+            <div class="form-group">
+              <label>Final Time (t₂)</label>
+              <input type="number" id="gr-t2" placeholder="e.g. 3" step="any" />
+              <span class="unit">hours</span>
+            </div>
+            <button class="btn-calculate" onclick="calculateGrowthRate()">Calculate</button>
+            <div class="result-box" id="gr-result"></div>
+          </div>
+          <div class="card chart-card">
+            <h2 class="card-title">Growth Curve</h2>
+            <canvas id="growthChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOUBLING TIME -->
+      <section class="panel" id="panel-doubling-time">
+        <div class="panel-grid">
+          <div class="card inputs-card">
+            <h2 class="card-title">Doubling Time (Td)</h2>
+            <p class="formula">Td = ln(2) / μ</p>
+            <div class="form-group">
+              <label>Growth Rate (μ) — or fill counts below</label>
+              <input type="number" id="dt-mu" placeholder="e.g. 0.231" step="any" />
+              <span class="unit">h⁻¹</span>
+            </div>
+            <div class="form-group">
+              <label>N₁ (initial count)</label>
+              <input type="number" id="dt-n1" placeholder="optional" step="any" />
+            </div>
+            <div class="form-group">
+              <label>N₂ (final count)</label>
+              <input type="number" id="dt-n2" placeholder="optional" step="any" />
+            </div>
+            <div class="form-group">
+              <label>Time elapsed</label>
+              <input type="number" id="dt-time" placeholder="optional" step="any" />
+              <span class="unit">hours</span>
+            </div>
+            <button class="btn-calculate" onclick="calculateDoublingTime()">Calculate</button>
+            <div class="result-box" id="dt-result"></div>
+          </div>
+          <div class="card chart-card">
+            <h2 class="card-title">Population Projection</h2>
+            <canvas id="doublingChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- CFU -->
+      <section class="panel" id="panel-cfu">
+        <div class="panel-grid">
+          <div class="card inputs-card">
+            <h2 class="card-title">CFU/mL Calculator</h2>
+            <p class="formula">CFU/mL = colonies × dilution_factor / volume_plated</p>
+            <div class="form-group">
+              <label>Colony Count</label>
+              <input type="number" id="cfu-colonies" placeholder="e.g. 156" step="1" />
+              <span class="unit">colonies</span>
+            </div>
+            <div class="form-group">
+              <label>Dilution Factor</label>
+              <select id="cfu-dilution" onchange="toggleCFUCustom()">
+                <option value="1">10⁰ (undiluted)</option>
+                <option value="10">10¹</option>
+                <option value="100" selected>10²</option>
+                <option value="1000">10³</option>
+                <option value="10000">10⁴</option>
+                <option value="100000">10⁵</option>
+                <option value="1000000">10⁶</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+            <div class="form-group" id="cfu-custom-group" style="display:none">
+              <label>Custom Dilution</label>
+              <input type="number" id="cfu-custom" placeholder="e.g. 50000" step="any" />
+            </div>
+            <div class="form-group">
+              <label>Volume Plated</label>
+              <input type="number" id="cfu-volume" placeholder="e.g. 0.1" step="any" value="0.1" />
+              <span class="unit">mL</span>
+            </div>
+            <button class="btn-calculate" onclick="calculateCFU()">Calculate</button>
+            <div class="result-box" id="cfu-result"></div>
+          </div>
+          <div class="card chart-card">
+            <h2 class="card-title">CFU by Dilution</h2>
+            <canvas id="cfuChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SERIAL DILUTION -->
+      <section class="panel" id="panel-dilution">
+        <div class="panel-grid single-col">
+          <div class="card inputs-card wide">
+            <h2 class="card-title">Serial Dilution Planner</h2>
+            <p class="formula">C₁V₁ = C₂V₂</p>
+            <div class="dilution-row">
+              <div class="form-group">
+                <label>Stock Concentration (C₁)</label>
+                <input type="number" id="dil-c1" placeholder="e.g. 1000000" step="any" />
+                <span class="unit">CFU/mL</span>
+              </div>
+              <div class="form-group">
+                <label>Target Concentration (C₂)</label>
+                <input type="number" id="dil-c2" placeholder="e.g. 100" step="any" />
+                <span class="unit">CFU/mL</span>
+              </div>
+              <div class="form-group">
+                <label>Total Volume (V₂)</label>
+                <input type="number" id="dil-v2" placeholder="e.g. 1.0" step="any" value="1.0" />
+                <span class="unit">mL</span>
+              </div>
+              <div class="form-group">
+                <label>Steps</label>
+                <input type="number" id="dil-steps" value="6" min="1" max="12" />
+              </div>
+            </div>
+            <button class="btn-calculate" onclick="calculateDilution()">Plan Dilutions</button>
+            <div class="dilution-table" id="dil-result"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OD600 -->
+      <section class="panel" id="panel-od600">
+        <div class="panel-grid">
+          <div class="card inputs-card">
+            <h2 class="card-title">OD600 → Cell Density</h2>
+            <p class="formula">cells/mL ≈ OD₆₀₀ × conversion × dilution</p>
+            <div class="form-group">
+              <label>OD600 Reading</label>
+              <input type="number" id="od-value" placeholder="e.g. 0.5" step="0.001" min="0" />
+            </div>
+            <div class="form-group">
+              <label>Organism</label>
+              <select id="od-organism" onchange="toggleODCustom()">
+                <option value="8e8">E. coli (8×10⁸/OD)</option>
+                <option value="3e7">S. cerevisiae (3×10⁷/OD)</option>
+                <option value="1e9">B. subtilis (1×10⁹/OD)</option>
+                <option value="custom">Custom factor</option>
+              </select>
+            </div>
+            <div class="form-group" id="od-custom-group" style="display:none">
+              <label>Custom Factor</label>
+              <input type="number" id="od-custom" placeholder="cells/mL per OD" step="any" />
+            </div>
+            <div class="form-group">
+              <label>Dilution Factor</label>
+              <input type="number" id="od-dil" placeholder="1" step="any" value="1" />
+            </div>
+            <button class="btn-calculate" onclick="calculateOD600()">Convert</button>
+            <div class="result-box" id="od-result"></div>
+          </div>
+          <div class="card chart-card">
+            <h2 class="card-title">OD600 Standard Curve</h2>
+            <canvas id="odChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- PCR -->
+      <section class="panel" id="panel-pcr">
+        <div class="panel-grid">
+          <div class="card inputs-card">
+            <h2 class="card-title">qPCR Efficiency</h2>
+            <p class="formula">E = 10^(−1/slope) − 1</p>
+            <div class="form-group">
+              <label>Slope of Standard Curve</label>
+              <input type="number" id="pcr-slope" placeholder="e.g. -3.322" step="any" />
+            </div>
+            <div class="form-group">
+              <label>R² value</label>
+              <input type="number" id="pcr-r2" placeholder="e.g. 0.998" step="0.001" min="0" max="1" />
+            </div>
+            <div class="form-group">
+              <label>Number of Cycles (Cq)</label>
+              <input type="number" id="pcr-cq" placeholder="e.g. 25" step="any" />
+            </div>
+            <button class="btn-calculate" onclick="calculatePCR()">Calculate</button>
+            <div class="result-box" id="pcr-result"></div>
+          </div>
+          <div class="card chart-card">
+            <h2 class="card-title">Amplification Curve</h2>
+            <canvas id="pcrChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- MUTATION RATE -->
+      <section class="panel" id="panel-mutation">
+        <div class="panel-grid">
+          <div class="card inputs-card">
+            <h2 class="card-title">Mutation Rate (Luria–Delbrück)</h2>
+            <p class="formula">μ = r / (N × ln(N/N₀))</p>
+            <div class="form-group">
+              <label>Number of Mutants (r)</label>
+              <input type="number" id="mut-r" placeholder="e.g. 5" step="any" />
+            </div>
+            <div class="form-group">
+              <label>Final Population (N)</label>
+              <input type="number" id="mut-n" placeholder="e.g. 1e8" step="any" />
+              <span class="unit">cells</span>
+            </div>
+            <div class="form-group">
+              <label>Initial Population (N₀)</label>
+              <input type="number" id="mut-n0" placeholder="e.g. 100" step="any" />
+              <span class="unit">cells</span>
+            </div>
+            <button class="btn-calculate" onclick="calculateMutation()">Calculate Rate</button>
+            <div class="result-box" id="mut-result"></div>
+          </div>
+          <div class="card chart-card">
+            <h2 class="card-title">Mutation Distribution</h2>
+            <canvas id="mutChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- MIC -->
+      <section class="panel" id="panel-mic">
+        <div class="panel-grid single-col">
+          <div class="card inputs-card wide">
+            <h2 class="card-title">MIC Interpretation</h2>
+            <p class="formula">EUCAST/CLSI Clinical Breakpoints</p>
+            <div class="dilution-row">
+              <div class="form-group">
+                <label>Organism</label>
+                <select id="mic-organism">
+                  <option value="e_coli">E. coli</option>
+                  <option value="s_aureus">S. aureus</option>
+                  <option value="p_aeruginosa">P. aeruginosa</option>
+                  <option value="k_pneumoniae">K. pneumoniae</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Antibiotic</label>
+                <select id="mic-antibiotic">
+                  <option value="ampicillin">Ampicillin</option>
+                  <option value="ciprofloxacin">Ciprofloxacin</option>
+                  <option value="gentamicin">Gentamicin</option>
+                  <option value="vancomycin">Vancomycin</option>
+                  <option value="meropenem">Meropenem</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Measured MIC</label>
+                <input type="number" id="mic-value" placeholder="e.g. 4" step="any" />
+                <span class="unit">mg/L</span>
+              </div>
+            </div>
+            <button class="btn-calculate" onclick="calculateMIC()">Interpret MIC</button>
+            <div class="mic-result-area" id="mic-result"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BIOFILM -->
+      <section class="panel" id="panel-biofilm">
+        <div class="panel-grid">
+          <div class="card inputs-card">
+            <h2 class="card-title">Biofilm Growth Index</h2>
+            <p class="formula">BGI = (OD_biofilm − OD_blank) / OD_planktonic</p>
+            <div class="form-group">
+              <label>OD Biofilm (crystal violet)</label>
+              <input type="number" id="bf-biofilm" placeholder="e.g. 0.85" step="0.001" />
+            </div>
+            <div class="form-group">
+              <label>OD Blank</label>
+              <input type="number" id="bf-blank" placeholder="e.g. 0.05" step="0.001" />
+            </div>
+            <div class="form-group">
+              <label>OD Planktonic Growth</label>
+              <input type="number" id="bf-planktonic" placeholder="e.g. 0.6" step="0.001" />
+            </div>
+            <button class="btn-calculate" onclick="calculateBiofilm()">Calculate BGI</button>
+            <div class="result-box" id="bf-result"></div>
+          </div>
+          <div class="card chart-card">
+            <h2 class="card-title">Biofilm Classification</h2>
+            <canvas id="biofilmChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTAMINATION -->
+      <section class="panel" id="panel-contamination">
+        <div class="panel-grid">
+          <div class="card inputs-card">
+            <h2 class="card-title">Contamination Probability</h2>
+            <p class="formula">P = 1 − e^(−λ), Poisson model</p>
+            <div class="form-group">
+              <label>Air particle count</label>
+              <input type="number" id="ct-particles" placeholder="e.g. 3520" step="any" />
+              <span class="unit">particles/m³</span>
+            </div>
+            <div class="form-group">
+              <label>Exposure time</label>
+              <input type="number" id="ct-time" placeholder="e.g. 30" step="any" />
+              <span class="unit">minutes</span>
+            </div>
+            <div class="form-group">
+              <label>Viable fraction</label>
+              <input type="number" id="ct-viable" placeholder="e.g. 0.01" step="0.001" value="0.01" />
+            </div>
+            <div class="form-group">
+              <label>Sample volume</label>
+              <input type="number" id="ct-volume" placeholder="e.g. 10" step="any" />
+              <span class="unit">mL</span>
+            </div>
+            <button class="btn-calculate" onclick="calculateContamination()">Assess Risk</button>
+            <div class="result-box" id="ct-result"></div>
+          </div>
+          <div class="card chart-card">
+            <h2 class="card-title">Risk Over Time</h2>
+            <canvas id="ctChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

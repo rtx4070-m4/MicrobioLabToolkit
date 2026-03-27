@@ -1,0 +1,14 @@
+{
+  "testEnvironment": "node",
+  "testMatch": ["**/tests/**/*.test.js"],
+  "collectCoverageFrom": [
+    "*.js",
+    "routes/**/*.js",
+    "!node_modules/**"
+  ],
+  "coverageThreshold": {
+    "global": {
+      "lines": 70
+    }
+  }
+}

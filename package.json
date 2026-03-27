@@ -1,0 +1,22 @@
+{
+  "name": "microbiology-calculator-suite",
+  "version": "1.0.0",
+  "description": "MicroLab Calculator Suite — Full-stack microbiology calculator platform",
+  "private": true,
+  "scripts": {
+    "start":         "cd backend && node server.js",
+    "dev":           "cd backend && npm run dev",
+    "install:all":   "cd backend && npm install",
+    "test":          "cd backend && npm test",
+    "test:python":   "cd python_engine && python -m pytest tests/ -v",
+    "test:rust":     "cd rust_core && cargo test",
+    "docker:up":     "docker-compose up --build",
+    "docker:down":   "docker-compose down",
+    "db:init":       "psql -U postgres -d microlab -f database/schema.sql",
+    "lint":          "cd backend && npx eslint ."
+  },
+  "keywords": ["microbiology", "laboratory", "calculator", "science", "bioinformatics"],
+  "author": "MicroLab Team",
+  "license": "MIT",
+  "engines": { "node": ">=18.0.0" }
+}

@@ -1,0 +1,56 @@
+# Node.js
+node_modules/
+backend/node_modules/
+*.log
+.env
+.env.local
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Rust
+rust_core/target/
+
+# C/C++
+*.o
+*.so
+*.dylib
+*.dll
+c_library/microlab_demo
+cpp_library/microlab_cpp
+
+# C# / .NET
+desktop_app/bin/
+desktop_app/obj/
+*.user
+
+# Database
+*.dump
+*.sql.bak
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Docker
+.dockerignore
+
+# IDEs
+.vscode/
+.idea/
+*.iml

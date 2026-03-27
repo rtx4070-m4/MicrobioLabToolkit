@@ -1,0 +1,87 @@
+# ============================================================
+# MicroLab Calculator Suite — Docker Compose
+# Full stack: Node.js API + Python engine + PostgreSQL
+# Run: docker-compose up --build
+# ============================================================
+
+version: '3.9'
+
+services:
+
+  # ── PostgreSQL Database ───────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: microlab-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       microlab
+      POSTGRES_USER:     postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d microlab"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Node.js Backend API ───────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: microlab-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV:           production
+      PORT:               3000
+      DB_HOST:            postgres
+      DB_PORT:            5432
+      DB_NAME:            microlab
+      DB_USER:            postgres
+      DB_PASSWORD:        postgres
+      PYTHON_ENGINE_URL:  http://python-engine:5001
+      CORS_ORIGIN:        "*"
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── Python Scientific Engine ──────────────────────────────────
+  python-engine:
+    image: python:3.12-slim
+    container_name: microlab-python
+    working_dir: /app
+    volumes:
+      - ./python_engine:/app
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt &&
+             python api.py"
+    ports:
+      - "5001:5001"
+    restart: unless-stopped
+
+  # ── PHP Services ─────────────────────────────────────────────
+  php-services:
+    image: php:8.3-cli-alpine
+    container_name: microlab-php
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./php_services:/var/www
+    command: php -S 0.0.0.0:8080 index.php
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  default:
+    name: microlab-network

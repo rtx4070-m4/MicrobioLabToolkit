@@ -1,0 +1,23 @@
+[package]
+name    = "microlab-core"
+version = "1.0.0"
+edition = "2021"
+authors = ["MicroLab Team"]
+description = "High-performance microbiology math engine"
+
+[[bin]]
+name = "microlab-core"
+path = "src/main.rs"
+
+[lib]
+name = "microlab_core"
+path = "src/lib.rs"
+
+[dependencies]
+
+[dev-dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
